@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MathEasy - Belajar Bilangan Bulat | Dual Learning Mode</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #faf7fc 0%, #f2eef9 100%);
+            color: #4a4e6b;
+            min-height: 100vh;
+        }
+        body::before { content: "🌸 🌿 ✨ 💜 🍃"; position: fixed; bottom: 20px; right: 20px; font-size: 60px; opacity: 0.08; pointer-events: none; z-index: 0; }
+        body::after { content: "🌷 💜 🌸 ✨ 🌼"; position: fixed; top: 50px; left: 20px; font-size: 70px; opacity: 0.06; pointer-events: none; z-index: 0; }
+        .sidebar {
+            width: 280px;
+            background: rgba(255, 250, 255, 0.92);
+            backdrop-filter: blur(10px);
+            padding: 40px 24px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(160, 140, 200, 0.2);
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            overflow-y: auto;
+        }
+        .logo-container { text-align: center; margin-bottom: 50px; }
+        .logo-container h1 { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 2rem; 
+            background: linear-gradient(135deg, #a18cd1, #c4b5e3);
+            -webkit-background-clip: text; 
+            background-clip: text; 
+            color: transparent; 
+        }
+        .logo-container p { color: #a495c0; font-size: 0.75rem; letter-spacing: 2px; }
+        .nav-menu ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+        .nav-menu ul li a {
+            text-decoration: none;
+            color: #6a6582;
+            font-weight: 500;
+            padding: 12px 20px;
+            display: block;
+            border-radius: 14px;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .nav-menu ul li a i { width: 28px; margin-right: 12px; }
+        .nav-menu ul li a:hover, .nav-menu ul li a.active {
+            background: linear-gradient(135deg, #f0ebfd, #e9e2fc);
+            color: #8b74c2;
+            transform: translateX(5px);
+        }
+        .nav-menu ul li a.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            position: relative;
+        }
+        .nav-menu ul li a.locked:hover { transform: none; background: none; }
+        .nav-menu ul li a.locked::after {
+            content: "🔒";
+            position: absolute;
+            right: 20px;
+            font-size: 0.8rem;
+        }
+        .main-content { margin-left: 280px; flex: 1; position: relative; z-index: 1; }
+        .page-section { display: none; animation: fadeInUp 0.5s ease-out; }
+        .page-section.active-page { display: block; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .hero { 
+            background: linear-gradient(135deg, #fbf9ff 0%, #f5f0fe 100%); 
+            padding: 100px 50px; 
+            text-align: center; 
+        }
+        .hero h2 { 
+            font-family: 'Playfair Display', serif; 
+            font-size: 3rem; 
+            background: linear-gradient(135deg, #9b86c4, #b8a4e0); 
+            -webkit-background-clip: text; 
+            background-clip: text; 
+            color: transparent; 
+            margin-bottom: 20px; 
+        }
+        .hero p { max-width: 600px; margin: 0 auto; font-size: 1.05rem; color: #8f87ae; }
+        .btn-utama { 
+            display: inline-block; 
+            margin-top: 35px; 
+            padding: 14px 42px; 
+            background: linear-gradient(135deg, #b8a4e0, #9b86c4); 
+            color: white; 
+            border: none; 
+            border-radius: 50px; 
+            font-weight: 600; 
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(135, 100, 180, 0.2);
+            transition: all 0.2s;
+        }
+        .btn-utama:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(135, 100, 180, 0.3); }
+        .container-materi { max-width: 1200px; margin: 40px auto; padding: 0 30px; }
+        .judul-halaman { font-family: 'Playfair Display', serif; font-size: 2.5rem; color: #8b74c2; text-align: center; margin-bottom: 15px; }
+        .level-badge { 
+            display: inline-block; 
+            background: linear-gradient(135deg, #ede7fc, #e4dbf8); 
+            padding: 5px 15px; 
+            border-radius: 50px; 
+            font-size: 0.8rem; 
+            color: #7b63b0; 
+            margin-bottom: 20px; 
+        }
+        .grid-materi { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 50px; }
+        .card {
+            background: rgba(255, 252, 255, 0.88);
+            backdrop-filter: blur(8px);
+            padding: 25px 20px;
+            border-radius: 28px;
+            text-align: center;
+            transition: all 0.4s;
+            border: 1px solid rgba(200, 180, 230, 0.4);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.02);
+        }
+        .card:hover { transform: translateY(-10px); background: white; box-shadow: 0 20px 40px rgba(135, 100, 180, 0.15); border-color: #d4c5f0; }
+        .card h3 { font-size: 1.6rem; color: #8b74c2; margin-bottom: 15px; }
+        .card p { color: #8f87aa; font-size: 0.9rem; margin-bottom: 20px; }
+        .dual-buttons { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+        .btn-video, .btn-teks { padding: 8px 20px; border-radius: 40px; font-weight: 600; font-size: 0.8rem; cursor: pointer; border: none; transition: 0.2s; }
+        .btn-video { background: linear-gradient(135deg, #f0ebfd, #e4dbf8); color: #8b74c2; }
+        .btn-video:hover { background: #e1d7f5; transform: scale(1.02); }
+        .btn-teks { background: linear-gradient(135deg, #ede7fc, #e4dbf8); color: #8b74c2; }
+        .btn-teks:hover { background: #e1d7f5; transform: scale(1.02); }
+        .modal-teks, .modal-video {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(40, 30, 60, 0.85);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-teks .modal-content, .modal-video .modal-content {
+            background: #fffdfa;
+            width: 85%;
+            max-width: 600px;
+            border-radius: 32px;
+            overflow: hidden;
+            animation: slideDown 0.3s ease;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-video .modal-content { max-width: 900px; }
+        .modal-video .modal-body { padding: 20px; position: relative; padding-bottom: 56.25%; height: 0; }
+        .modal-video .modal-body iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .modal-teks .modal-body { padding: 30px; position: static; height: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; background: linear-gradient(135deg, #ede7fc, #e2d9f5); }
+        .modal-header h3 { color: #7b63b0; }
+        .close-modal { font-size: 32px; cursor: pointer; color: #9b86c4; transition: 0.2s; padding: 0 15px; }
+        .close-modal:hover { color: #5a44a0; transform: rotate(90deg); }
+        .btn-tutup-modal { display: block; width: calc(100% - 40px); margin: 0 auto 20px auto; padding: 12px; background: linear-gradient(135deg, #b8a4e0, #9b86c4); color: white; border: none; border-radius: 40px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .btn-tutup-modal:hover { opacity: 0.9; transform: scale(0.98); }
+        .area-navigasi-bawah { display: flex; justify-content: center; gap: 20px; margin-top: 40px; padding-bottom: 40px; flex-wrap: wrap; }
+        .btn-nav { padding: 12px 32px; border-radius: 50px; font-weight: 600; border: none; cursor: pointer; background: #eae4f5; color: #6a6582; transition: 0.2s; }
+        .btn-nav:hover { background: #ddd4ef; transform: translateY(-2px); }
+        .btn-quiz-nav { background: linear-gradient(135deg, #b8a4e0, #9b86c4); color: white; }
+        .stats-container { max-width: 700px; margin: 30px auto 20px; background: rgba(255, 250, 255, 0.92); padding: 18px 28px; border-radius: 24px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #e5dbf5; flex-wrap: wrap; gap: 15px; }
+        .progress-bar-bg { width: 180px; height: 8px; background: #e4dcf0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #b8a4e0, #9b86c4); width: 0%; transition: width 0.5s ease; }
+        .kuis-container { max-width: 700px; margin: 0 auto 50px; background: rgba(255, 253, 255, 0.94); padding: 45px; border-radius: 32px; border: 1px solid rgba(185, 165, 220, 0.4); }
+        .kuis-container h2 { font-family: 'Playfair Display', serif; color: #8b74c2; }
+        .soal-item { margin-bottom: 28px; }
+        .soal-item label { font-weight: 600; color: #6b6590; display: block; margin-bottom: 10px; }
+        .input-jawaban, .input-jawaban-lanjutan { width: 100%; max-width: 280px; padding: 12px 18px; border: 2px solid #e4dcf2; border-radius: 18px; font-size: 1rem; background: #fffefc; transition: 0.2s; }
+        .input-jawaban:focus, .input-jawaban-lanjutan:focus { border-color: #b59fdc; outline: none; box-shadow: 0 0 0 3px rgba(181, 159, 220, 0.2); }
+        .btn-submit { background: linear-gradient(135deg, #b8a4e0, #9b86c4); color: white; border: none; padding: 14px 40px; border-radius: 40px; font-weight: 600; cursor: pointer; margin-right: 10px; margin-bottom: 10px; transition: 0.2s; }
+        .btn-submit:hover { filter: brightness(0.96); transform: scale(0.98); }
+        .action-buttons { display: flex; gap: 15px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+        .btn-action { padding: 10px 24px; border-radius: 40px; font-weight: 600; cursor: pointer; border: none; transition: 0.2s; }
+        .btn-action:hover { transform: translateY(-2px); }
+        .quiz-nav-buttons { display: flex; justify-content: center; gap: 15px; margin-top: 30px; flex-wrap: wrap; }
+        footer { text-align: center; padding: 30px; color: #b0a4cc; font-size: 0.8rem; border-top: 1px solid rgba(160, 140, 200, 0.2); }
+        .unlock-notice { background: linear-gradient(135deg, #ede7fc, #e4dbf8); border-radius: 20px; padding: 20px; margin: 20px 0; text-align: center; color: #7b63b0; font-weight: 500; }
+        .hasil-belajar-container { max-width: 900px; margin: 0 auto 50px; background: rgba(255, 253, 255, 0.95); padding: 60px 50px; border-radius: 36px; border: 1px solid rgba(185, 165, 220, 0.4); text-align: center; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-bottom: 50px; }
+        .stat-card { background: linear-gradient(135deg, rgba(255,252,255,0.8), rgba(233,226,252,0.6)); padding: 30px 20px; border-radius: 24px; transition: 0.3s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-number { font-size: 2.2rem; font-weight: 700; background: linear-gradient(135deg, #b8a4e0, #9b86c4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .progress-circle { width: 140px; height: 140px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: 700; color: #8b74c2; }
+        .pembahasan-box { background: #f5f0fe; border-radius: 20px; padding: 20px; margin-top: 20px; text-align: left; border-left: 5px solid #b8a4e0; max-height: 500px; overflow-y: auto; }
+        .contoh-item { margin-bottom: 20px; padding: 15px; background: white; border-radius: 16px; }
+        .contoh-item strong { color: #8b74c2; }
+        .contoh-item p { margin-top: 8px; color: #6a6582; }
+        .thankyou-container { text-align: center; padding: 80px 40px; background: linear-gradient(135deg, #fbf9ff, #f5f0fe); border-radius: 48px; margin: 40px auto; max-width: 800px; }
+        .teks-materi-modal { line-height: 1.6; }
+        .teks-materi-modal h4 { color: #8b74c2; margin: 15px 0 10px; }
+        .teks-materi-modal ul { margin-left: 20px; margin-bottom: 15px; }
+        @media (max-width: 768px) { 
+            .sidebar { width: 100%; height: auto; position: relative; padding: 20px; } 
+            .main-content { margin-left: 0; } 
+            .hero h2 { font-size: 2rem; }
+            .hero { padding: 50px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="logo-container"><h1>MathEasy</h1><p>✦ C R E M · L A V E N D E R ✦</p></div>
+    <div class="nav-menu">
+        <ul>
+            <li><a class="nav-link" data-page="beranda"><i class="fas fa-home"></i> Beranda</a></li>
+            <li><a class="nav-link" data-page="materi"><i class="fas fa-book-open"></i> Materi Dasar</a></li>
+            <li><a class="nav-link" data-page="materiLanjutan" id="navMateriLanjutan"><i class="fas fa-star"></i> Materi Lanjutan</a></li>
+            <li><a class="nav-link" data-page="quiz"><i class="fas fa-puzzle-piece"></i> Quiz Dasar</a></li>
+            <li><a class="nav-link" data-page="quizLanjutan" id="navQuizLanjutan"><i class="fas fa-gem"></i> Quiz Lanjutan</a></li>
+            <li><a class="nav-link" data-page="hasilBelajar" id="navHasilBelajar"><i class="fas fa-graduation-cap"></i> Hasil Belajar</a></li>
+            <li><a class="nav-link" data-page="selesai" id="navSelesai"><i class="fas fa-check-circle"></i> Selesai</a></li>
+        </ul>
+    </div>
+</div>
+
+<div class="main-content">
+    <div id="beranda" class="page-section active-page">
+        <section class="hero">
+            <h2>Belajar Bilangan Bulat<br>✨ Lebih Menenangkan ✨</h2>
+            <p>✨ Selesaikan Quiz Dasar (min 70) untuk buka Materi Lanjutan & Quiz Lanjutan.<br>✨ Selesaikan Quiz Lanjutan (min 70) untuk buka Hasil Belajar & Selesai.</p>
+            <button class="btn-utama" onclick="navigateTo('materi')"><i class="fas fa-leaf"></i> Mulai Belajar</button>
+        </section>
+        <footer><p>© 2026 MathEasy — with 💜 by Safira Alfaiza</p></footer>
+    </div>
+
+    <!-- MATERI DASAR -->
+    <div id="materi" class="page-section">
+        <div class="container-materi">
+            <div style="text-align:center"><span class="level-badge"><i class="fas fa-seedling"></i> Level 1 - Pemula</span><h2 class="judul-halaman">📖 Materi Dasar</h2></div>
+            <div class="grid-materi">
+                <div class="card"><h3>➕ Penjumlahan</h3><p>Belajar menggabungkan bilangan bulat positif dan negatif.</p><div class="dual-buttons"><button class="btn-video" onclick="openVideoModal('https://www.youtube.com/embed/M6s_Pvu6B7E?autoplay=1')">🎥 Tonton Video</button><button class="btn-teks" onclick="openTeksModal('penjumlahan')">📖 Baca Teks & Contoh</button></div></div>
+                <div class="card"><h3>➖ Pengurangan</h3><p>Memahami konsep mengambil bilangan bulat.</p><div class="dual-buttons"><button class="btn-video" onclick="openVideoModal('https://www.youtube.com/embed/_pKD9IpR8I8?autoplay=1')">🎥 Tonton Video</button><button class="btn-teks" onclick="openTeksModal('pengurangan')">📖 Baca Teks & Contoh</button></div></div>
+                <div class="card"><h3>✖ Perkalian</h3><p>Penjumlahan berulang pada bilangan bulat.</p><div class="dual-buttons"><button class="btn-video" onclick="openVideoModal('https://www.youtube.com/embed/g9kmWJcDKGo?autoplay=1')">🎥 Tonton Video</button><button class="btn-teks" onclick="openTeksModal('perkalian')">📖 Baca Teks & Contoh</button></div></div>
+                <div class="card"><h3>➗ Pembagian</h3><p>Membagi rata bilangan bulat.</p><div class="dual-buttons"><button class="btn-video" onclick="openVideoModal('https://www.youtube.com/embed/o09CT1it9h8?autoplay=1')">🎥 Tonton Video</button><button class="btn-teks" onclick="openTeksModal('pembagian')">📖 Baca Teks & Contoh</button></div></div>
+            </div>
+            <div class="area-navigasi-bawah"><button onclick="navigateTo('beranda')" class="btn-nav">← Beranda</button><button onclick="navigateTo('quiz')" class="btn-nav btn-quiz-nav">Quiz Dasar →</button></div>
+        </div>
+        <footer><p>© 2026 MathEasy</p></footer>
+    </div>
+
+    <!-- MATERI LANJUTAN -->
+    <div id="materiLanjutan" class="page-section"><div id="materiLanjutanContainer"></div><footer><p>© 2026 MathEasy</p></footer></div>
+    
+    <!-- QUIZ DASAR -->
+    <div id="quiz" class="page-section">
+        <div class="stats-container"><div><p>📊 Progres Dasar</p><div class="progress-bar-bg"><div id="progressBar" class="progress-fill"></div></div></div><div><p>🏆 Skor: <span id="bestScore">0</span></p><button onclick="resetSemua()" style="background:none; border:none; color:#b8a4e0; cursor:pointer;">↺ Reset All</button></div></div>
+        <div class="kuis-container">
+            <h2>🌸 Quiz Dasar</h2>
+            <p style="color:#a495c0;">✨ Minimal 70 untuk membuka Materi Lanjutan & Quiz Lanjutan ✨</p>
+            <div class="soal-item"><label>1. -2 + 4 = ?</label><input type="number" class="input-jawaban" data-jawaban="2" id="q1"></div>
+            <div class="soal-item"><label>2. -4 - 3 = ?</label><input type="number" class="input-jawaban" data-jawaban="-7" id="q2"></div>
+            <div class="soal-item"><label>3. (-3) + (-5) = ?</label><input type="number" class="input-jawaban" data-jawaban="-8" id="q3"></div>
+            <div class="soal-item"><label>4. (-2) - (-7) = ?</label><input type="number" class="input-jawaban" data-jawaban="5" id="q4"></div>
+            <div class="soal-item"><label>5. 5 × (-3) = ?</label><input type="number" class="input-jawaban" data-jawaban="-15" id="q5"></div>
+            <div class="soal-item"><label>6. -6 × (-7) = ?</label><input type="number" class="input-jawaban" data-jawaban="42" id="q6"></div>
+            <div class="soal-item"><label>7. 4 : (-2) = ?</label><input type="number" class="input-jawaban" data-jawaban="-2" id="q7"></div>
+            <div class="soal-item"><label>8. -9 : (-3) = ?</label><input type="number" class="input-jawaban" data-jawaban="3" id="q8"></div>
+            <div class="quiz-nav-buttons" id="quizDasarNavButtons">
+                <button class="btn-submit" onclick="cekQuizDasar()"><i class="fas fa-check-circle"></i> Cek Jawaban</button>
+                <button class="btn-nav" onclick="kembaliKeMateriDasarDenganReset()"><i class="fas fa-book-open"></i> Kembali ke Materi Dasar</button>
+                <button class="btn-nav" onclick="navigateTo('beranda')"><i class="fas fa-home"></i> Kembali ke Beranda</button>
+            </div>
+            <div id="hasilQuizDasar" style="margin-top:30px; display:none;"></div>
+        </div>
+        <footer><p>© 2026 MathEasy</p></footer>
+    </div>
+
+    <!-- QUIZ LANJUTAN -->
+    <div id="quizLanjutan" class="page-section"><div id="quizLanjutanContainer"></div><footer><p>© 2026 MathEasy</p></footer></div>
+    
+    <div id="hasilBelajar" class="page-section"><div id="hasilBelajarContainer"></div><footer><p>© 2026 MathEasy</p></footer></div>
+    <div id="selesai" class="page-section"><div id="selesaiContainer"></div><footer><p>© 2026 MathEasy — with 💜 by Safira Alfaiza</p></footer></div>
+</div>
+
+<!-- Modal Video -->
+<div id="modalVideo" class="modal-video">
+    <div class="modal-content">
+        <div class="modal-header"><h3>🎥 Video Pembelajaran</h3><span class="close-modal" onclick="closeVideoModal()">&times;</span></div>
+        <div class="modal-body"><iframe id="videoIframe" src="" allowfullscreen></iframe></div>
+        <button class="btn-tutup-modal" onclick="closeVideoModal()">✖ Tutup</button>
+    </div>
+</div>
+
+<!-- Modal Teks -->
+<div id="modalTeks" class="modal-teks">
+    <div class="modal-content">
+        <div class="modal-header"><h3>📖 Materi & Contoh</h3><span class="close-modal" onclick="closeTeksModal()">&times;</span></div>
+        <div class="modal-body" id="teksModalBody"></div>
+        <button class="btn-tutup-modal" onclick="closeTeksModal()">✖ Tutup</button>
+    </div>
+</div>
+
+<script>
+    // ==================== MATERI TEKS YANG LEBIH LENGKAP ====================
+    const materiTeks = {
+        penjumlahan: { 
+            title: "➕ Penjumlahan Bilangan Bulat", 
+            content: `<div class="teks-materi-modal">
+                <p><strong>Aturan Penjumlahan Bilangan Bulat:</strong></p>
+                <ul>
+                    <li><strong>Positif + Positif:</strong> Hasil positif. Contoh: 5 + 3 = 8, 10 + 7 = 17</li>
+                    <li><strong>Negatif + Negatif:</strong> Hasil negatif. Contoh: (-4) + (-6) = -10, (-2) + (-3) = -5</li>
+                    <li><strong>Positif + Negatif:</strong> Kurangi angka besar dengan kecil, tanda sesuai angka terbesar. Contoh: 7 + (-3) = 4, (-5) + 2 = -3</li>
+                </ul>
+                <div class="contoh-soal"><strong>📝 Contoh Soal:</strong><br>
+                1. -2 + 4 = 2 (karena 4 lebih besar, hasil positif)<br>
+                2. (-3) + (-5) = -8 (kedua negatif, jumlahkan)<br>
+                3. 8 + (-3) = 5<br>
+                4. -7 + 10 = 3<br>
+                5. (-10) + (-2) = -12</div>
+            </div>` 
+        },
+        pengurangan: { 
+            title: "➖ Pengurangan Bilangan Bulat", 
+            content: `<div class="teks-materi-modal">
+                <p><strong>Aturan Pengurangan Bilangan Bulat:</strong> a - b = a + (-b)</p>
+                <ul>
+                    <li>Contoh: 5 - 3 = 5 + (-3) = 2</li>
+                    <li>Contoh: (-2) - (-7) = (-2) + 7 = 5</li>
+                    <li>Contoh: (-4) - 3 = (-4) + (-3) = -7</li>
+                    <li>Contoh: 6 - (-2) = 6 + 2 = 8</li>
+                </ul>
+                <div class="contoh-soal"><strong>📝 Contoh Soal:</strong><br>
+                1. -4 - 3 = -7<br>
+                2. (-2) - (-7) = 5<br>
+                3. 10 - (-5) = 15<br>
+                4. -8 - (-3) = -5<br>
+                5. 12 - 7 = 5</div>
+            </div>` 
+        },
+        perkalian: { 
+            title: "✖ Perkalian Bilangan Bulat", 
+            content: `<div class="teks-materi-modal">
+                <p><strong>Aturan Perkalian Bilangan Bulat:</strong></p>
+                <ul>
+                    <li>Positif × Positif = Positif (3×4=12, 5×2=10)</li>
+                    <li>Positif × Negatif = Negatif (5×(-2)=-10, 7×(-3)=-21)</li>
+                    <li>Negatif × Positif = Negatif ((-3)×4=-12)</li>
+                    <li>Negatif × Negatif = Positif ((-4)×(-5)=20, (-6)×(-2)=12)</li>
+                </ul>
+                <div class="contoh-soal"><strong>📝 Contoh Soal:</strong><br>
+                1. 5 × (-3) = -15<br>
+                2. -6 × (-7) = 42<br>
+                3. (-4) × 6 = -24<br>
+                4. (-8) × (-2) = 16<br>
+                5. 9 × (-2) = -18</div>
+            </div>` 
+        },
+        pembagian: { 
+            title: "➗ Pembagian Bilangan Bulat", 
+            content: `<div class="teks-materi-modal">
+                <p><strong>Aturan Pembagian Bilangan Bulat (sama seperti perkalian):</strong></p>
+                <ul>
+                    <li>Positif ÷ Positif = Positif (12÷3=4, 20÷5=4)</li>
+                    <li>Positif ÷ Negatif = Negatif (15÷(-3)=-5, 24÷(-4)=-6)</li>
+                    <li>Negatif ÷ Positif = Negatif ((-20)÷4=-5)</li>
+                    <li>Negatif ÷ Negatif = Positif ((-24)÷(-6)=4, (-30)÷(-5)=6)</li>
+                </ul>
+                <div class="contoh-soal"><strong>📝 Contoh Soal:</strong><br>
+                1. 4 : (-2) = -2<br>
+                2. -9 : (-3) = 3<br>
+                3. -15 : 5 = -3<br>
+                4. 24 : (-4) = -6<br>
+                5. (-36) : (-6) = 6</div>
+            </div>` 
+        },
+        operasiCampuran: { 
+            title: "🧮 Operasi Campuran Bilangan Bulat (KABATAKU)", 
+            content: `<div class="teks-materi-modal">
+                <p><strong>Aturan KABATAKU (Kali Bagi Tambah Kurang):</strong></p>
+                <ul>
+                    <li>Kerjakan operasi <strong>perkalian dan pembagian</strong> terlebih dahulu</li>
+                    <li>Setelah itu, kerjakan operasi <strong>penjumlahan dan pengurangan</strong></li>
+                    <li>Jika ada tanda kurung, kerjakan yang di dalam kurung terlebih dahulu</li>
+                </ul>
+                <div class="contoh-soal"><strong>📝 Contoh Soal:</strong><br>
+                1. (-4) × 2 + 6 = -8 + 6 = -2<br>
+                2. 15 - (-7) + (-3) = 15 + 7 - 3 = 19<br>
+                3. (-12) + 8 × 2 = -12 + 16 = 4<br>
+                4. 20 : (-4) - 5 = -5 - 5 = -10<br>
+                5. (24 : (-6)) + (3 × (-2)) = -4 + (-6) = -10<br>
+                6. 8 × (-2) + 15 : (-3) = -16 + (-5) = -21</div>
+            </div>` 
+        },
+        pangkatAkar: { 
+            title: "📐 Pangkat dan Akar Bilangan Bulat", 
+            content: `<div class="teks-materi-modal">
+                <p><strong>Aturan Pangkat Bilangan Bulat:</strong></p>
+                <ul>
+                    <li>a² = a × a (contoh: 4² = 4×4 = 16)</li>
+                    <li>(-a)² = a² (positif, karena negatif × negatif = positif)</li>
+                    <li>(-a)³ = -a³ (negatif, karena negatif × negatif × negatif = negatif)</li>
+                    <li>a⁰ = 1 (untuk a ≠ 0)</li>
+                </ul>
+                <p><strong>Aturan Akar Kuadrat:</strong></p>
+                <ul>
+                    <li>√a adalah bilangan yang jika dikuadratkan menghasilkan a</li>
+                    <li>√a hanya terdefinisi untuk a ≥ 0, hasilnya positif</li>
+                </ul>
+                <div class="contoh-soal"><strong>📝 Contoh Soal:</strong><br>
+                1. 3² = 9<br>
+                2. (-4)² = 16<br>
+                3. (-5)³ = -125<br>
+                4. √81 = 9<br>
+                5. 3² + (-4)² = 9 + 16 = 25<br>
+                6. √64 + (-2)³ = 8 + (-8) = 0<br>
+                7. √49 = 7<br>
+                8. (-3)² + (-5)² = 9 + 25 = 34</div>
+            </div>` 
+        }
+    };
+    
+    function openTeksModal(tipe) { const m=document.getElementById('modalTeks'),b=document.getElementById('teksModalBody'),d=materiTeks[tipe]; if(d){ b.innerHTML=`<h3 style="color:#8b74c2; margin-bottom:15px;">${d.title}</h3>${d.content}`; } m.style.display='flex'; }
+    function closeTeksModal() { document.getElementById('modalTeks').style.display='none'; }
+    function openVideoModal(url) { document.getElementById('videoIframe').src=url; document.getElementById('modalVideo').style.display='flex'; }
+    function closeVideoModal() { document.getElementById('videoIframe').src=''; document.getElementById('modalVideo').style.display='none'; }
+    
+    // ==================== UNLOCK LOGIC ====================
+    function isBasicPassed() { return (parseFloat(localStorage.getItem('bestScore') || 0) >= 70); }
+    function isAdvancedPassed() { return (parseFloat(localStorage.getItem('bestScoreLanjutan') || 0) >= 70); }
+    
+    function resetJawabanQuizDasar() {
+        document.querySelectorAll('#quiz .input-jawaban').forEach(inp => { inp.value = ''; inp.disabled = false; });
+        document.getElementById('hasilQuizDasar').style.display = 'none';
+        document.getElementById('quizDasarNavButtons').style.display = 'flex';
+        const p=document.getElementById('pembahasanContainerDasar'); if(p) p.remove();
+    }
+    
+    function resetJawabanQuizLanjutan() {
+        const inputs = document.querySelectorAll('#quizLanjutanContainer .input-jawaban-lanjutan');
+        if(inputs.length) inputs.forEach(inp => { inp.value = ''; inp.disabled = false; });
+        const hasilDiv = document.getElementById('hasilQuizLanjutan');
+        if(hasilDiv) hasilDiv.style.display = 'none';
+        const navButtons = document.getElementById('quizLanjutanNavButtons');
+        if(navButtons) navButtons.style.display = 'flex';
+        const p=document.getElementById('pembahasanContainerLanjutan'); if(p) p.remove();
+        const btnSubmit = document.querySelector('#quizLanjutanContainer .btn-submit');
+        if(btnSubmit) btnSubmit.style.display = 'inline-block';
+    }
+    
+    function kembaliKeMateriDasarDenganReset() { resetJawabanQuizDasar(); navigateTo('materi'); }
+    function kembaliKeMateriLanjutanDenganReset() { resetJawabanQuizLanjutan(); navigateTo('materiLanjutan'); }
+    
+    function updateAllLocks() {
+        const basicPass = isBasicPassed();
+        const advancedPass = isAdvancedPassed();
+        document.getElementById('navMateriLanjutan').classList.toggle('locked', !basicPass);
+        document.getElementById('navQuizLanjutan').classList.toggle('locked', !basicPass);
+        document.getElementById('navHasilBelajar').classList.toggle('locked', !advancedPass);
+        document.getElementById('navSelesai').classList.toggle('locked', !advancedPass);
+        renderDynamicContent();
+    }
+    
+    // ==================== PEMBAHASAN QUIZ DASAR (LEBIH LENGKAP) ====================
+    function tampilkanPembahasanDasar() {
+        const contohSoal = [
+            { tipe: "Penjumlahan: -2 + 4", konsep: "Bilangan positif lebih besar dari negatif", contoh: "Contoh lain: -5 + 3 = ?", solusi: "Kurangi angka besar dengan kecil (5-3=2), beri tanda sesuai angka terbesar (-5 lebih besar) → hasil = -2" },
+            { tipe: "Pengurangan: -4 - 3", konsep: "Kedua bilangan negatif", contoh: "Contoh lain: -6 - 2 = ?", solusi: "Kedua negatif, jumlahkan angkanya lalu beri tanda negatif: 6+2=8 → -8" },
+            { tipe: "Penjumlahan: (-3) + (-5)", konsep: "Penjumlahan sesama negatif", contoh: "Contoh lain: (-2) + (-7) = ?", solusi: "Jumlahkan angkanya: 2+7=9, beri tanda negatif → -9" },
+            { tipe: "Pengurangan: (-2) - (-7)", konsep: "Mengurangi negatif = menambah positif", contoh: "Contoh lain: (-3) - (-5) = ?", solusi: "Ubah jadi penjumlahan: (-3) + 5 = 2" },
+            { tipe: "Perkalian: 5 × (-3)", konsep: "Positif × negatif", contoh: "Contoh lain: 7 × (-2) = ?", solusi: "Positif × negatif = negatif: 7×2=14 → -14" },
+            { tipe: "Perkalian: -6 × (-7)", konsep: "Negatif × negatif", contoh: "Contoh lain: (-4) × (-5) = ?", solusi: "Negatif × negatif = positif: 4×5=20" },
+            { tipe: "Pembagian: 4 : (-2)", konsep: "Positif ÷ negatif", contoh: "Contoh lain: 12 : (-3) = ?", solusi: "Positif ÷ negatif = negatif: 12÷3=4 → -4" },
+            { tipe: "Pembagian: -9 : (-3)", konsep: "Negatif ÷ negatif", contoh: "Contoh lain: (-15) : (-5) = ?", solusi: "Negatif ÷ negatif = positif: 15÷5=3" }
+        ];
+        let html = `<div class="pembahasan-box" id="pembahasanContainerDasar"><h4><i class="fas fa-lightbulb"></i> 📚 Pelajari Konsep & Contoh Serupa</h4><p>Berdasarkan soal yang kamu kerjakan, pelajari konsep dan contoh berikut:</p>`;
+        contohSoal.forEach(c => { html += `<div class="contoh-item"><strong>📌 ${c.tipe}</strong><br><span style="color:#8b74c2;">🔍 Konsep: ${c.konsep}</span><br>${c.contoh}<br><span style="color:#7b63b0;">💡 Penyelesaian: ${c.solusi}</span></div>`; });
+        html += `<button onclick="this.parentElement.style.display='none'" class="btn-nav" style="margin-top:15px;">Tutup</button></div>`;
+        const existing = document.getElementById('pembahasanContainerDasar');
+        if(existing) existing.remove();
+        const div = document.createElement('div'); div.innerHTML = html;
+        document.getElementById('hasilQuizDasar').appendChild(div);
+    }
+    
+    // ==================== PEMBAHASAN QUIZ LANJUTAN (LEBIH LENGKAP) ====================
+    function tampilkanPembahasanLanjutan() {
+        const contohSoal = [
+            { tipe: "Operasi Campuran: 15 - (-7) + (-3)", konsep: "Ubah pengurangan negatif jadi penjumlahan", contoh: "Contoh lain: 20 - (-5) + (-4) = ?", solusi: "20 + 5 - 4 = 21" },
+            { tipe: "Operasi Campuran: (-8) × 3 + (-4)", konsep: "Kerjakan perkalian terlebih dahulu", contoh: "Contoh lain: (-6) × 2 + (-3) = ?", solusi: "(-12) + (-3) = -15" },
+            { tipe: "Operasi Campuran: 20 : (-4) - 5", konsep: "Kerjakan pembagian terlebih dahulu", contoh: "Contoh lain: 16 : (-4) - 3 = ?", solusi: "-4 - 3 = -7" },
+            { tipe: "Operasi Campuran: (-12) + 8 × 2", konsep: "Perkalian didahulukan", contoh: "Contoh lain: (-10) + 6 × 3 = ?", solusi: "-10 + 18 = 8" },
+            { tipe: "Pangkat: 3² + (-4)²", konsep: "Bilangan negatif pangkat genap hasilnya positif", contoh: "Contoh lain: 4² + (-3)² = ?", solusi: "16 + 9 = 25" },
+            { tipe: "Pangkat Negatif: (-5)³", konsep: "Bilangan negatif pangkat ganjil hasilnya negatif", contoh: "Contoh lain: (-3)³ = ?", solusi: "(-3)×(-3)=9, 9×(-3)=-27" },
+            { tipe: "Akar & Pangkat: √64 + (-2)³", konsep: "Selesaikan akar dan pangkat dulu", contoh: "Contoh lain: √36 + (-3)³ = ?", solusi: "6 + (-27) = -21" },
+            { tipe: "Operasi Campuran: (24:(-6)) + (3×(-2))", konsep: "Kerjakan dalam kurung terlebih dahulu", contoh: "Contoh lain: (30:(-5)) + (4×(-3)) = ?", solusi: "-6 + (-12) = -18" }
+        ];
+        let html = `<div class="pembahasan-box" id="pembahasanContainerLanjutan"><h4><i class="fas fa-lightbulb"></i> 📚 Pelajari Konsep & Contoh Serupa</h4><p>Berdasarkan soal quiz lanjutan, pelajari konsep dan contoh berikut:</p>`;
+        contohSoal.forEach(c => { html += `<div class="contoh-item"><strong>📌 ${c.tipe}</strong><br><span style="color:#8b74c2;">🔍 Konsep: ${c.konsep}</span><br>${c.contoh}<br><span style="color:#7b63b0;">💡 Penyelesaian: ${c.solusi}</span></div>`; });
+        html += `<button onclick="this.parentElement.style.display='none'" class="btn-nav" style="margin-top:15px;">Tutup</button></div>`;
+        const existing = document.getElementById('pembahasanContainerLanjutan');
+        if(existing) existing.remove();
+        const div = document.createElement('div'); div.innerHTML = html;
+        document.getElementById('hasilQuizLanjutan').appendChild(div);
+    }
+    
+    // QUIZ DASAR
+    function cekQuizDasar() {
+        document.getElementById('quizDasarNavButtons').style.display = 'none';
+        let benar = 0;
+        const inputs = document.querySelectorAll('#quiz .input-jawaban');
+        inputs.forEach(inp => { if(inp.value.trim() === inp.getAttribute('data-jawaban')) benar++; });
+        const skor = (benar / 8) * 100;
+        let best = parseFloat(localStorage.getItem('bestScore') || 0);
+        if(skor > best) localStorage.setItem('bestScore', skor);
+        
+        const lulus = skor >= 70;
+        const hasilDiv = document.getElementById('hasilQuizDasar');
+        hasilDiv.style.display = 'block';
+        
+        if (lulus) {
+            hasilDiv.innerHTML = `<div style="background:#e4dcf5; padding:25px; border-radius:28px;"><p><strong>🎉 Selamat! Skor: ${skor.toFixed(0)}/100 🎉</strong></p><p>Materi Lanjutan & Quiz Lanjutan terbuka.</p><div class="action-buttons"><button onclick="navigateTo('materiLanjutan')" class="btn-action" style="background:linear-gradient(135deg,#b8a4e0,#9b86c4);color:white;">📖 Lanjut ke Materi Lanjutan</button><button onclick="navigateTo('materi')" class="btn-action" style="background:#b8a4e0;color:white;">📚 Kembali ke Materi Dasar</button><button onclick="navigateTo('beranda')" class="btn-action" style="background:#9b86c4;color:white;">🏠 Kembali ke Beranda</button></div></div>`;
+            inputs.forEach(inp => inp.disabled = true);
+        } else {
+            hasilDiv.innerHTML = `<div style="background:#ffe8e8; padding:25px; border-radius:28px;"><p><strong>📝 Skor: ${skor.toFixed(0)}/100</strong></p><p>⚠️ Nilai minimal 70 untuk membuka Materi Lanjutan & Quiz Lanjutan.</p><div class="action-buttons"><button onclick="tampilkanPembahasanDasar()" class="btn-action" style="background:#9b86c4;color:white;">📖 Lihat Contoh & Solusi</button><button onclick="kembaliKeMateriDasarDenganReset()" class="btn-action" style="background:#b8a4e0;color:white;">📚 Kembali ke Materi Dasar</button><button onclick="resetQuizDasar()" class="btn-action" style="background:#6a6582;color:white;">🔄 Coba Lagi</button></div></div>`;
+        }
+        updateStats();
+        updateAllLocks();
+    }
+    
+    // ==================== QUIZ LANJUTAN (BERFUNGSI) ====================
+    function cekQuizLanjutan() {
+        if (!isBasicPassed()) { alert("🔒 Selesaikan Quiz Dasar dulu dengan nilai minimal 70!"); return; }
+        
+        const navButtons = document.getElementById('quizLanjutanNavButtons');
+        if(navButtons) navButtons.style.display = 'none';
+        
+        let benar = 0;
+        const inputs = document.querySelectorAll('#quizLanjutanContainer .input-jawaban-lanjutan');
+        inputs.forEach(inp => { if(inp.value.trim() === inp.getAttribute('data-jawaban-lanjutan')) benar++; });
+        const skor = (benar / 8) * 100;
+        let best = parseFloat(localStorage.getItem('bestScoreLanjutan') || 0);
+        if(skor > best) localStorage.setItem('bestScoreLanjutan', skor);
+        
+        const hasilDiv = document.getElementById('hasilQuizLanjutan');
+        if(hasilDiv) {
+            hasilDiv.style.display = 'block';
+            const lulus = skor >= 70;
+            if(lulus) {
+                hasilDiv.innerHTML = `<div style="background:#e4dcf5; padding:25px; border-radius:28px;"><p><strong>🏆 Luar biasa! Skor: ${skor.toFixed(0)}/100 🏆</strong></p><p>Hasil Belajar & Halaman Selesai sekarang terbuka!</p><div class="action-buttons"><button onclick="navigateTo('hasilBelajar')" class="btn-action" style="background:linear-gradient(135deg,#b8a4e0,#9b86c4);color:white;">🎓 Lihat Hasil Belajar</button><button onclick="navigateTo('beranda')" class="btn-action" style="background:#b8a4e0;color:white;">🏠 Kembali ke Beranda</button></div></div>`;
+                inputs.forEach(inp => inp.disabled = true);
+            } else {
+                hasilDiv.innerHTML = `<div style="background:#ffe8e8; padding:25px; border-radius:28px;"><p><strong>📝 Skor: ${skor.toFixed(0)}/100</strong></p><p>⚠️ Nilai minimal 70 untuk membuka Hasil Belajar & Selesai.</p><div class="action-buttons"><button onclick="tampilkanPembahasanLanjutan()" class="btn-action" style="background:#9b86c4;color:white;">📖 Lihat Contoh & Solusi</button><button onclick="kembaliKeMateriLanjutanDenganReset()" class="btn-action" style="background:#b8a4e0;color:white;">📚 Kembali ke Materi Lanjutan</button><button onclick="resetQuizLanjutan()" class="btn-action" style="background:#6a6582;color:white;">🔄 Coba Lagi</button></div></div>`;
+            }
+        }
+        updateStats();
+        updateAllLocks();
+    }
+    
+    function renderDynamicContent() {
+        const basicPass = isBasicPassed();
+        const advancedPass = isAdvancedPassed();
+        const materiLanjutDiv = document.getElementById('materiLanjutanContainer');
+        const quizLanjutDiv = document.getElementById('quizLanjutanContainer');
+        const hasilDiv = document.getElementById('hasilBelajarContainer');
+        const selesaiDiv = document.getElementById('selesaiContainer');
+        
+        if (!basicPass) {
+            materiLanjutDiv.innerHTML = `<div class="container-materi" style="text-align:center; padding:60px 20px;"><div class="unlock-notice"><i class="fas fa-lock"></i> 🔒 Materi Lanjutan Terkunci</div><p>Selesaikan Quiz Dasar dengan nilai ≥ 70!</p><button onclick="navigateTo('quiz')" class="btn-nav btn-quiz-nav">📝 Kerjakan Quiz Dasar</button></div>`;
+        } else {
+            materiLanjutDiv.innerHTML = `<div class="container-materi"><div style="text-align:center"><span class="level-badge" style="background:#b8a4e0; color:white"><i class="fas fa-crown"></i> Level 2 - Mahir</span><h2 class="judul-halaman">🌟 Operasi Campuran, Pangkat & Akar</h2></div><div class="grid-materi"><div class="card"><h3>🧮 Operasi Campuran</h3><p>Aturan KABATAKU pada bilangan bulat.</p><div class="dual-buttons"><button class="btn-video" onclick="openVideoModal('https://www.youtube.com/embed/6tFcm7E5hj0?autoplay=1')">🎥 Tonton Video</button><button class="btn-teks" onclick="openTeksModal('operasiCampuran')">📖 Baca Teks & Contoh</button></div></div><div class="card"><h3>📐 Pangkat & Akar</h3><p>Bilangan berpangkat & akar pangkat dua.</p><div class="dual-buttons"><button class="btn-video" onclick="openVideoModal('https://www.youtube.com/embed/3y0YkYkYkYk?autoplay=1')">🎥 Tonton Video</button><button class="btn-teks" onclick="openTeksModal('pangkatAkar')">📖 Baca Teks & Contoh</button></div></div></div><div class="area-navigasi-bawah"><button onclick="navigateTo('materi')" class="btn-nav">← Materi Dasar</button><button onclick="navigateTo('quizLanjutan')" class="btn-nav btn-quiz-nav">Quiz Lanjutan →</button></div></div>`;
+        }
+        
+        if (!basicPass) {
+            quizLanjutDiv.innerHTML = `<div class="kuis-container" style="text-align:center; padding:60px 20px;"><div class="unlock-notice"><i class="fas fa-lock"></i> 🔒 Quiz Lanjutan Terkunci</div><p>Selesaikan Quiz Dasar dengan nilai ≥ 70!</p><button onclick="navigateTo('quiz')" class="btn-nav btn-quiz-nav">📝 Kerjakan Quiz Dasar</button></div>`;
+        } else {
+            const skorLanjut = parseFloat(localStorage.getItem('bestScoreLanjutan') || 0);
+            quizLanjutDiv.innerHTML = `<div class="kuis-container"><div class="stats-container"><div><p>📊 Progres Lanjutan</p><div class="progress-bar-bg"><div id="progressBarLanjutan" class="progress-fill" style="width:${skorLanjut}%"></div></div></div><div><p>🏆 Skor: <span id="bestScoreLanjutan">${skorLanjut.toFixed(0)}</span></p></div></div><h2>🌟 Quiz Lanjutan</h2><p style="color:#a495c0;">✨ Minimal 70 untuk membuka Hasil Belajar & Selesai ✨</p>
+                <div class="soal-item"><label>1. 15 - (-7) + (-3) = ?</label><input type="number" class="input-jawaban-lanjutan" data-jawaban-lanjutan="19" id="lq1"></div>
+                <div class="soal-item"><label>2. (-8) × 3 + (-4) = ?</label><input type="number" class="input-jawaban-lanjutan" data-jawaban-lanjutan="-28" id="lq2"></div>
+                <div class="soal-item"><label>3. 20 : (-4) - 5 = ?</label><input type="number" class="input-jawaban-lanjutan" data-jawaban-lanjutan="-10" id="lq3"></div>
+                <div class="soal-item"><label>4. (-12) + 8 × 2 = ?</label><input type="number" class="input-jawaban-lanjutan" data-jawaban-lanjutan="4" id="lq4"></div>
+                <div class="soal-item"><label>5. 3² + (-4)² = ?</label><input type="number" class="input-jawaban-lanjutan" data-jawaban-lanjutan="25" id="lq5"></div>
+                <div class="soal-item"><label>6. (-5)³ = ?</label><input type="number" class="input-jawaban-lanjutan" data-jawaban-lanjutan="-125" id="lq6"></div>
+                <div class="soal-item"><label>7. √64 + (-2)³ = ?</label><input type="number" class="input-jawaban-lanjutan" data-jawaban-lanjutan="0" id="lq7"></div>
+                <div class="soal-item"><label>8. (24 : (-6)) + (3 × (-2)) = ?</label><input type="number" class="input-jawaban-lanjutan" data-jawaban-lanjutan="-10" id="lq8"></div>
+                <div class="quiz-nav-buttons" id="quizLanjutanNavButtons">
+                    <button class="btn-submit" onclick="cekQuizLanjutan()"><i class="fas fa-check-circle"></i> Cek Jawaban</button>
+                    <button class="btn-nav" onclick="kembaliKeMateriLanjutanDenganReset()"><i class="fas fa-book-open"></i> Kembali ke Materi Lanjutan</button>
+                    <button class="btn-nav" onclick="navigateTo('beranda')"><i class="fas fa-home"></i> Kembali ke Beranda</button>
+                </div>
+                <div id="hasilQuizLanjutan" style="margin-top:30px; display:none;"></div>
+                </div>`;
+        }
+        
+        if (!advancedPass) {
+            selesaiDiv.innerHTML = `<div class="thankyou-container" style="padding:60px 20px;"><div class="unlock-notice"><i class="fas fa-lock"></i> 🔒 Halaman Selesai Terkunci</div><p>Selesaikan Quiz Lanjutan dengan nilai ≥ 70!</p><button onclick="navigateTo('quizLanjutan')" class="btn-nav btn-quiz-nav">✨ Kerjakan Quiz Lanjutan</button></div>`;
+        } else {
+            selesaiDiv.innerHTML = `<div class="thankyou-container"><i class="fas fa-heart" style="font-size: 4rem; color: #b8a4e0;"></i><h1 style="font-family:'Playfair Display';color:#8b74c2;">Terima Kasih! 💜</h1><p style="font-size:1.2rem;margin:30px 0">Kamu telah menyelesaikan perjalanan belajar bilangan bulat dengan luar biasa! 🌟</p><p>Tetap semangat belajar matematika dan jadilah yang terbaik! 📚✨</p><button onclick="navigateTo('beranda')" class="btn-nav btn-quiz-nav">Kembali ke Beranda 🏠</button></div>`;
+        }
+        
+        if (!advancedPass) {
+            hasilDiv.innerHTML = `<div class="hasil-belajar-container" style="padding:60px 20px;"><div class="unlock-notice"><i class="fas fa-lock"></i> 🔒 Hasil Belajar Terkunci</div><p>Selesaikan Quiz Lanjutan dengan nilai ≥ 70!</p><button onclick="navigateTo('quizLanjutan')" class="btn-nav btn-quiz-nav">✨ Kerjakan Quiz Lanjutan</button></div>`;
+        } else {
+            const sd = parseFloat(localStorage.getItem('bestScore') || 0);
+            const sa = parseFloat(localStorage.getItem('bestScoreLanjutan') || 0);
+            const overall = ((sd + sa) / 2).toFixed(0);
+            const progress = Math.min(100, (sd * 0.5 + sa * 0.5)).toFixed(0);
+            const angle = (progress / 100) * 360;
+            hasilDiv.innerHTML = `<div class="hasil-belajar-container"><h2>🎓 Hasil Belajar</h2><div class="stats-grid"><div class="stat-card"><div class="stat-number">${sd.toFixed(0)}</div><div>Quiz Dasar</div></div><div class="stat-card"><div class="stat-number">${sa.toFixed(0)}</div><div>Quiz Lanjutan</div></div><div class="stat-card"><div class="stat-number">${overall}</div><div>Rata-rata</div></div><div class="stat-card"><div class="stat-number">${progress}%</div><div>Progres</div></div></div><div class="progress-circle" style="background: conic-gradient(#b8a4e0 0deg ${angle}deg, #e4dcf0 ${angle}deg 360deg);">${progress}%</div><div class="area-navigasi-bawah"><button onclick="navigateTo('selesai')" class="btn-nav btn-quiz-nav">✅ Selesai</button><button onclick="navigateTo('quizLanjutan')" class="btn-nav">Latih Ulang</button></div></div>`;
+        }
+    }
+    
+    function resetQuizDasar() { localStorage.setItem('bestScore', 0); localStorage.setItem('bestScoreLanjutan', 0); location.reload(); }
+    function resetQuizLanjutan() { localStorage.setItem('bestScoreLanjutan', 0); location.reload(); }
+    function resetSemua() { resetQuizDasar(); }
+    
+    function updateStats() {
+        const sd = parseFloat(localStorage.getItem('bestScore') || 0);
+        const sa = parseFloat(localStorage.getItem('bestScoreLanjutan') || 0);
+        document.getElementById('bestScore').innerText = sd.toFixed(0);
+        document.getElementById('progressBar').style.width = sd + '%';
+        if(document.getElementById('bestScoreLanjutan')) document.getElementById('bestScoreLanjutan').innerText = sa.toFixed(0);
+        if(document.getElementById('progressBarLanjutan')) document.getElementById('progressBarLanjutan').style.width = sa + '%';
+    }
+    
+    function navigateTo(pageId) {
+        if((pageId === 'materiLanjutan' || pageId === 'quizLanjutan') && !isBasicPassed()) {
+            alert("🔒 Akses ditolak! Selesaikan Quiz Dasar dengan nilai minimal 70.");
+            return;
+        }
+        if((pageId === 'hasilBelajar' || pageId === 'selesai') && !isAdvancedPassed()) {
+            alert("🔒 Akses ditolak! Selesaikan Quiz Lanjutan dengan nilai minimal 70.");
+            return;
+        }
+        document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active-page'));
+        document.getElementById(pageId).classList.add('active-page');
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        const activeLink = document.querySelector(`.nav-link[data-page="${pageId}"]`);
+        if(activeLink) activeLink.classList.add('active');
+        localStorage.setItem('currentPage', pageId);
+    }
+    
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.addEventListener('click', (e) => { e.preventDefault(); navigateTo(link.getAttribute('data-page')); });
+    });
+    
+    updateStats();
+    updateAllLocks();
+    const saved = localStorage.getItem('currentPage');
+    if(saved && document.getElementById(saved)) navigateTo(saved);
+    else navigateTo('beranda');
+</script>
+</body>
+</html>
